@@ -1,0 +1,5 @@
+build/
+assets_raw/
+*.z64
+*.log
+__pycache__/
