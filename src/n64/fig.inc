@@ -103,19 +103,42 @@ static void fig_bind_make(FigGrp *g, int k, const void *img, int width, int hx, 
 }
 /* Na beirada do poligono o RDP le um ponto de textura fora dele. Se o vizinho for transparente, abre um furo de um pixel. Quem nao
  * tem transparencia dentro do proprio desenho usa a paleta [0], em que o transparente vira a cor media. */
-static inline int fig_texel(const FigGrp *g, int u, int v) { int sh = g->d8 ? 1 : 2, x = g->hx + (u >> sh); uint16_t c = word_raw((g->y + v) & 511, x & 1023); return g->d8 ? c >> (u & 1) * 8 & 255 : c >> (u & 3) * 4 & 15; }
 static COLD void fig_split(FigGrp *g, const uint16_t *cl) {
-    int u[4], v[4]; uint32_t sum[3] = {0}, cnt = 0; g->solid = 0;
+    static uint16_t px[4096]; static uint8_t furo[512]; static struct { uint32_t stamp; uint16_t clut, hx, y, nw, h; uint8_t d8; } tem;      /* cores da regiao; linhas com algum ponto transparente */
+    int d8 = g->d8, w = g->nw << (d8 ? 1 : 2), u[4], v[4]; uint32_t sum[3] = {0}, cnt = 0; g->solid = 0;
+    if (tem.stamp != s_texstamp || tem.clut != g->clut || tem.hx != g->hx || tem.y != g->y || tem.nw != g->nw || tem.h != g->h || tem.d8 != d8) {
+        tem.stamp = s_texstamp; tem.clut = g->clut; tem.hx = g->hx; tem.y = g->y; tem.nw = g->nw; tem.h = g->h; tem.d8 = d8; uint16_t *o = px;
+        for (int j = 0; j < g->h; j++) {
+            int row = (g->y + j) & 511; const uint16_t *t = texmem[row]; bool z = false;
+            for (int i = 0; i < g->nw; i++) {
+                int x = (g->hx + i) & 1023, f = s_cfmt[row][x >> CB]; uint32_t c = t[x], a, b; if (f) c = word_raw(row, x);
+                if (d8) { o[0] = a = cl[c & 255]; o[1] = b = cl[c >> 8]; z |= !a | !b; o += 2; }
+                else { o[0] = a = cl[c & 15]; o[1] = b = cl[c >> 4 & 15]; z |= !a | !b; o[2] = a = cl[c >> 8 & 15]; o[3] = b = cl[c >> 12]; z |= !a | !b; o += 4; }
+            }
+            furo[j] = z;
+        }
+    }
     for (int i = 0; i < g->n; i++) {
         FigRec *r = &g->rec[i]; int x0 = 999, x1 = 0, y0 = 999, y1 = 0; bool hole = false;
         for (int k = 0; k < 4; k++) { u[k] = r->st[k] >> 21; v[k] = (r->st[k] & 0xFFFF) >> 5; if (u[k] < x0) x0 = u[k]; if (u[k] > x1) x1 = u[k]; if (v[k] < y0) y0 = v[k]; if (v[k] > y1) y1 = v[k]; }
         static const uint8_t tri[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
         for (int t = 0; t < 1 + (r->fl & 1) && !hole; t++) {
-            int a = tri[t][0], b = tri[t][1], c = tri[t][2];
-            for (int y = y0; y <= y1 && !hole; y++) for (int x = x0; x <= x1; x++) {
-                int e0 = (u[b] - u[a]) * (y - v[a]) - (v[b] - v[a]) * (x - u[a]), e1 = (u[c] - u[b]) * (y - v[b]) - (v[c] - v[b]) * (x - u[b]), e2 = (u[a] - u[c]) * (y - v[c]) - (v[a] - v[c]) * (x - u[c]);
-                if (!((e0 >= 0 && e1 >= 0 && e2 >= 0) || (e0 <= 0 && e1 <= 0 && e2 <= 0))) continue;
-                uint16_t p = cl[fig_texel(g, x, y)]; if (!p) { hole = true; break; } sum[0] += p & 31; sum[1] += p >> 5 & 31; sum[2] += p >> 10 & 31; cnt++;
+            int a = tri[t][0], b = tri[t][1], c = tri[t][2], d0 = v[b] - v[a], d1 = v[c] - v[b], d2 = v[a] - v[c];
+            for (int y = y0; y <= y1 && !hole; y++) {
+                int e0 = (u[b] - u[a]) * (y - v[a]) - d0 * (x0 - u[a]), e1 = (u[c] - u[b]) * (y - v[b]) - d1 * (x0 - u[b]), e2 = (u[a] - u[c]) * (y - v[c]) - d2 * (x0 - u[c]);
+                const uint16_t *q = &px[y * w + x0];
+                if (!furo[y]) {                             /* so falta a cor media: um ponto em cada oito basta */
+                    if (((y - y0) & 1) && y1 - y0 > 2) continue;
+                    for (int x = x0; x <= x1; x += 4, q += 4, e0 -= d0 * 4, e1 -= d1 * 4, e2 -= d2 * 4) {
+                        if ((e0 | e1 | e2) < 0 && (e0 > 0 || e1 > 0 || e2 > 0)) continue;
+                        uint32_t p = *q; sum[0] += p & 31; sum[1] += p >> 5 & 31; sum[2] += p >> 10 & 31; cnt++;
+                    }
+                    continue;
+                }
+                for (int x = x0; x <= x1; x++, q++, e0 -= d0, e1 -= d1, e2 -= d2) {
+                    if ((e0 | e1 | e2) < 0 && (e0 > 0 || e1 > 0 || e2 > 0)) continue;
+                    uint32_t p = *q; if (!p) { hole = true; break; } sum[0] += p & 31; sum[1] += p >> 5 & 31; sum[2] += p >> 10 & 31; cnt++;
+                }
             }
         }
         if (!hole) { FigRec t = g->rec[g->solid]; g->rec[g->solid++] = *r; *r = t; }
@@ -282,7 +305,7 @@ void cen_object(int o, const void *src, int nv) {
     s_lent = false; CenObj *c = &s_cen[o]; bool ok = s_ncp < 999 && nv <= 256; int a = FIG_CEN; s_fok[a] = true; if (!ok) { fig_fail(a, "cenario fora do limite"); s_ncp = 0; return; }
     c->g0 = s_fngrp[a]; c->nv = nv; c->src = src; static uint16_t cl[256], pl[256];
     for (int i = 0; i < s_ncp; i++) if (!s_cp[i].flat) {     /* tem ponto transparente dentro do desenho? */
-        typeof(s_cp[0]) *p = &s_cp[i]; FigGrp t; FigRec r = p->r; memset(&t, 0, sizeof t); cen_rect(&t, p->tp, p->u0, p->u1, p->v0, p->v1); int m = t.d8 ? 7 : 15;
+        typeof(s_cp[0]) *p = &s_cp[i]; FigGrp t; FigRec r = p->r; memset(&t, 0, sizeof t); cen_rect(&t, p->tp, p->u0, p->u1, p->v0, p->v1); t.clut = p->clut; int m = t.d8 ? 7 : 15;
         int x = (p->clut & 0x3F) * 16, y = p->clut >> 6 & 0x1FF; for (int k = 0; k < (t.d8 ? 256 : 16); k++) cl[k] = word_raw(y, (x + k) & 1023);
         for (int k = 0; k < 4; k++) r.st[k] = (uint32_t)((r.st[k] & 255) - (p->u0 & ~m)) << 21 | ((r.st[k] >> 8) - p->v0) << 5;
         t.rec = &r; t.n = 1; t.pal[0] = pl; fig_split(&t, cl); p->hole = !t.solid; p->fill = pl[0];

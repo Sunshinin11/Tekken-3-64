@@ -392,10 +392,8 @@ static COLD uint8_t *stage_copy(int depth, int tp, int hx, int n, int y, int h, 
 }
 
 /* O RDP de verdade pode travar ao carregar linhas de 58 bytes ou mais de um endereco que caia nos bytes 1 a 7 de cada 16
- * (os emuladores nao mostram): a ROM de teste avisa se alguma textura cair nesse caso. */
-#ifdef GFX_STATS
-#else
-#endif
+ * (os emuladores nao mostram). hx e n em palavras de 16 bits; folga: a partir de 50 bytes. */
+static inline bool carga_perigosa(int hx, int n) { return n > 24 && (hx & 7) >= 1 && (hx & 7) <= 3; }
 /* Deixa a regiao (u,v,w,h) da pagina em T_DRAW. Devolve o deslocamento em S. pal: faixa de paleta (CI4). */
 static HOT int tex_bind(int tpage, int u, int v, int w, int h, int pal) {
     int depth = (tpage >> 7) & 3; if (depth == 3) depth = 2;
@@ -411,8 +409,12 @@ static HOT int tex_bind(int tpage, int u, int v, int w, int h, int pal) {
         W2(OP(C_SYNC_LOAD), 0); W2(OP(C_SYNC_TILE), 0);
         if (depth < 2 && hx + n <= 1024 && tex_direct(want, hx, n, y, h)) {
             set_image(0, texmem, 1024);
-            W2(OP(C_SET_TILE) | (2 << 19) | (line << 9), T_LOAD << 24);
-            W2(OP(C_LOAD_TILE) | (hx << 14) | (y << 2), (T_LOAD << 24) | ((hx + n - 1) << 14) | ((y + h - 1) << 2));
+            int passo = carga_perigosa(hx, n) ? 24 : n;     /* em faixas de 48 bytes, lado a lado na TMEM */
+            for (int i = 0; i < n; i += passo) {
+                int m = n - i < passo ? n - i : passo; if (i) { W2(OP(C_SYNC_LOAD), 0); W2(OP(C_SYNC_TILE), 0); }
+                W2(OP(C_SET_TILE) | (2 << 19) | (line << 9) | i >> 2, T_LOAD << 24);
+                W2(OP(C_LOAD_TILE) | ((hx + i) << 14) | (y << 2), (T_LOAD << 24) | ((hx + i + m - 1) << 14) | ((y + h - 1) << 2));
+            }
         } else {
             uint32_t *before = s_wstart;
             const uint8_t *b = stage_copy(depth, tp, hx, n, y, h, rb, u, v, w);

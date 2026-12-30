@@ -184,7 +184,11 @@ void game_flow_run(void)
     enum
     {
         MAX_STEPS_PER_PRESENT = 4,
+#ifdef N64
+        MAX_FIELD_DEBT = 5
+#else
         MAX_FIELD_DEBT = 8
+#endif
     };
 
     uint64 field_cursor;
@@ -223,7 +227,8 @@ void game_flow_run(void)
         else if (field - field_cursor > MAX_FIELD_DEBT)
         {
 #ifdef N64
-            field_cursor = field - MAX_STEPS_PER_PRESENT;
+            /* depois de uma carga nao ha tempo a recuperar: correr quatro passos na segunda imagem da luta era um tranco */
+            field_cursor = field - 1;
 #else
             field_cursor = field - 1;
 #endif

@@ -18,8 +18,12 @@ static int s_vivos;
 void *__wrap_malloc(size_t n) { void *p; return s_aron && n >= 2048 && (p = ar_get(64, n)) ? s_vivos++, p : __real_malloc(n); }
 /* os quadros de video (os blocos grandes): mixer e conversor de cor guardam os deles, menores, depois do filme */
 void *__real_memalign(size_t a, size_t n);
-void *__wrap_memalign(size_t a, size_t n) { void *p; return s_aron && n >= 50000 && (p = ar_get(a < 64 ? 64 : a, (n + 15) & ~15)) ? s_vivos++, p : __real_memalign(a, n); }
-void __wrap_free(void *p) { if (ar_has(p)) s_vivos--; else __real_free(p); }
+/* A tela de erro da libdragon precisa de dois quadros de 640x240. Sem memoria para eles ela mesma falha e esconde o erro de verdade: nesse caso
+ * (o jogo so usa quadros de 320) ela fica com a memoria de texturas, que ninguem mais vai usar */
+extern uint16_t texmem[512][1024];
+static void *socorro(void *p, size_t n) { static int k; return p || n < 640 * 240 * 2 || n > 640 * 240 * 2 + 64 || k == 3 ? p : (uint8_t *)texmem + k++ * (640 * 240 * 2 + 64); }
+void *__wrap_memalign(size_t a, size_t n) { void *p; return s_aron && n >= 50000 && (p = ar_get(a < 64 ? 64 : a, (n + 15) & ~15)) ? s_vivos++, p : socorro(__real_memalign(a, n), n); }
+void __wrap_free(void *p) { uintptr_t q = ((uintptr_t)p & 0x1FFFFFFF) | 0x80000000; if (q >= (uintptr_t)texmem && q < (uintptr_t)(texmem + 512)) return; if (ar_has(p)) s_vivos--; else __real_free(p); }
 void *__wrap_realloc(void *p, size_t n) { assertf(!ar_has(p), "realloc na area do filme"); return __real_realloc(p, n); }
 
 static FILE *s_f; static uint32_t s_sec, s_pos;

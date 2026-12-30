@@ -1,6 +1,6 @@
 # Tekken 3 para Nintendo 64
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-c8102e) ![Plataforma](https://img.shields.io/badge/plataforma-Nintendo%2064-2b2b2b) ![SDK](https://img.shields.io/badge/SDK-libdragon-e03c31) ![Expansion Pak](https://img.shields.io/badge/Expansion%20Pak-necess%C3%A1rio-b8860b) ![Jogadores](https://img.shields.io/badge/jogadores-1%20ou%202-1f6feb) ![ROM](https://img.shields.io/badge/ROM-n%C3%A3o%20inclusa-52525b)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.1-c8102e) ![Plataforma](https://img.shields.io/badge/plataforma-Nintendo%2064-2b2b2b) ![SDK](https://img.shields.io/badge/SDK-libdragon-e03c31) ![Expansion Pak](https://img.shields.io/badge/Expansion%20Pak-necess%C3%A1rio-b8860b) ![Jogadores](https://img.shields.io/badge/jogadores-1%20ou%202-1f6feb) ![ROM](https://img.shields.io/badge/ROM-n%C3%A3o%20inclusa-52525b)
 
 🇧🇷 Português | [🇺🇸 English](#english)
 

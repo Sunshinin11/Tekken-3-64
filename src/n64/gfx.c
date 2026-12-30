@@ -165,7 +165,7 @@ static HOT bool rsp_poly(const uint32_t *w, uint32_t c) {
     int hx = ((tp & 15) << 6) + (u0 >> (2 - d8)), nw = (u1 >> (2 - d8)) - (u0 >> (2 - d8)) + 1, y = ((tp & 16) << 4) + v0;
     if (hx + nw > 1024 || !tex_direct(d8 ? F_CI8 : F_CI4, hx, nw, y, vh + 1)) return false;
     PalEnt *se = NULL; uint32_t key = 0, mn = (uint32_t)u0 << 8 | v0, sz = (uint32_t)(uw ? uw : 1) << 8 | (vh ? vh : 1), pg = tp; uint16_t *p8 = NULL; int su = u0 & 1, line = (uw + 1 + su + 7) >> 3;
-    if (d8) { if (line * 8 * (vh + 1) > 2048) return false; p8 = pal256_get(t0 >> 16); }
+    if (d8) { if (line * 8 * (vh + 1) > 2048 || carga_perigosa(hx, nw)) return false; p8 = pal256_get(t0 >> 16); }
     else { if (s_palnext >= PAL_MEM - 1 && s_inrsp) to_cpu(); PalEnt *e = pal_get(t0 >> 16, 0); if ((c & 2) && e->has_stp) { if (s_palnext >= PAL_MEM - 3) return false; se = e; } key = (uint32_t)(e->mem - s_palmem[0]) / 16 + 1; }
     if (!s_inrsp) to_rsp();
     if (s_rflat) { rdpq_set_combiner_raw(s_cc[K_TEXSHADE]); s_rflat = 0; }
@@ -345,6 +345,8 @@ static COLD uint32_t scene_back(void) {
 void gfx_draw(const uint32_t *ot, int show) {
     s_fb = display_get();
     if (s_sync[s_fi]) rspq_syncpoint_wait(s_sync[s_fi]);
+    /* depois de uma carga o que foi gravado esta parado: sem isto, seis quadros seguidos copiavam todas as texturas da tela */
+    static uint32_t antes; uint32_t agora = TICKS_READ(); if (agora - antes > TICKS_FROM_MS(250)) s_frame += DYN_FRAMES + 2; antes = agora;
     s_arena_pos = 0; s_frame++;
     s_w = s_wstart = (uint32_t *)s_list[s_fi]; s_wend = (uint32_t *)(s_list[s_fi] + LIST_SIZE - 1024); s_wready = (uint8_t *)s_w; list_reserve(512);
     bool uz = s_zused; s_zused = false; rdpq_attach(s_fb, &s_zbuf); s_zclean = false;
