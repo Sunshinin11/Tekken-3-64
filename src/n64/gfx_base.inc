@@ -202,6 +202,7 @@ static COLD void frame_overflow(void) {
     list_submit(); rspq_wait();
     s_w = s_wstart = (uint32_t *)s_list[s_fi]; s_wready = (uint8_t *)s_w; s_arena_pos = 0;
     list_reserve(512); rdp_state_begin();
+    if (s_fb) W2(OP(0x3F) | (2 << 19) | 319, PhysicalAddr(s_fb->buffer));      /* esperar no meio do quadro encerra o trabalho do RDP: diz de novo onde desenhar */
 }
 static inline void room(void) { if (__builtin_expect(s_w > s_wend, 0)) frame_overflow(); list_reserve(512); }
 static uint8_t *arena_alloc(uint32_t size) {

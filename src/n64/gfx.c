@@ -229,15 +229,26 @@ static int state_word(uint32_t w) {
 /* telas que o jogo desenha uma vez e deixa na tela (faixa dos lutadores na escolha). Marca 0xB2 na lista: bit 16 = guarda da linha y
  * para baixo quando o quadro acabar, sem ele = repoe. Fica no z-buffer, que so a luta usa */
 static int s_keep;
-static COLD void keep_copy(surface_t *d, surface_t *s, int y) {
-    rdpq_sync_full(NULL, NULL); if (d != s_fb) rdpq_attach(d, NULL);
-    rdpq_set_scissor(0, 0, 320, 240); rdpq_set_mode_copy(false); surface_t p = surface_make_sub(s, 0, y, 320, 240 - y); rdpq_tex_blit(&p, 0, y, NULL);
-    if (d != s_fb) rdpq_detach();
+/* guarda: a CPU copia, com a imagem ja pronta. Uma vez por tela */
+static COLD void keep_save(const surface_t *fb, int y) {
+    rspq_wait(); const uint64_t *s = (const uint64_t *)((uint8_t *)UncachedAddr(fb->buffer) + y * 640); uint64_t *d = (uint64_t *)((uint8_t *)UncachedAddr(s_zbuf.buffer) + y * 640);
+    for (int n = (240 - y) * 80; n > 0; n--) *d++ = *s++;
 }
+/* repoe: retangulos com textura de 64 x 32, na lista, como o resto da tela. A copia do RDP (modo COPY, logo depois de um SYNC_FULL no meio do
+ * quadro) travava o console na primeira tira; nos emuladores funcionava */
 static COLD void keep_word(uint32_t w) {
-    int y = (w & 0x3FF) / 2; if (w & 0x10000) { s_keep = y; return; }
-    CPUSEG(); list_submit(); keep_copy(s_fb, &s_zbuf, y);
-    for (int i = 0; i < 16; i++) s_tlut[i].mem = NULL; s_tlut256 = NULL; room(); rdp_state_begin();
+    int y0 = (w & 0x3FF) / 2; if (w & 0x10000) { s_keep = y0; return; }
+    CPUSEG(); room(); W2(OP(C_SYNC_PIPE), 0);
+    W2(OP(C_OTHER) | ((uint32_t)(s_som_plain >> 32) & 0xFFFFFF), (uint32_t)s_som_plain); s_st_mode = s_st_comb = -1; set_comb(K_TEX);
+    W2(OP(C_SCISSOR), (320 << 14) | (240 << 2)); set_image(1, s_zbuf.buffer, 320);
+    for (int y = y0; y < 240; y += 32) for (int x = 0; x < 320; x += 64) {
+        int h = 240 - y < 32 ? 240 - y : 32; room(); W2(OP(C_SYNC_LOAD), 0); W2(OP(C_SYNC_TILE), 0);
+        W2(OP(C_SET_TILE) | (2 << 19) | (16 << 9), T_LOAD << 24);
+        W2(OP(C_LOAD_TILE) | (x << 14) | (y << 2), (T_LOAD << 24) | ((x + 63) << 14) | ((y + h - 1) << 2));
+        W2(OP(C_SET_TILE) | (2 << 19) | (16 << 9), T_DRAW << 24); W2(OP(C_TILE_SIZE), (T_DRAW << 24) | (63 << 14) | ((h - 1) << 2));
+        W2(OP(C_TEXRECT) | ((x + 64) << 14) | ((y + h) << 2), (T_DRAW << 24) | (x << 14) | (y << 2)); W2(0, (1024 << 16) | 1024);
+    }
+    room(); W2(OP(C_SYNC_PIPE), 0); W2(OP(C_SCISSOR) | (s_scx0 << 14) | (s_scy0 << 2), (s_scx1 << 14) | (s_scy1 << 2)); s_tm.w = 0;
 }
 static HOT void packet(const uint32_t *w, int len) {
     int i = 0;
@@ -358,8 +369,8 @@ void gfx_draw(const uint32_t *ot, int show) {
     if (ot && show) walk(ot);
     CPUSEG(); room(); W2(OP(C_SYNC_PIPE), 0);
     list_submit();
-    if (s_keep) keep_copy(&s_zbuf, s_fb, s_keep), s_keep = 0;
     rdpq_detach_show();
+    if (s_keep) keep_save(s_fb, s_keep), s_keep = 0;
     s_sync[s_fi] = rspq_syncpoint_new(); s_fi = (s_fi + 1) % NFRAMES; s_w = NULL;
 }
 
