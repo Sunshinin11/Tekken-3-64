@@ -17,6 +17,13 @@ Port nativo do **Tekken 3** de PlayStation para o Nintendo 64. A lógica do jogo
 | ![Tekken Force](docs/media/force.png) | ![Tekken Ball](docs/media/ball.png) |
 | ![Theater](docs/media/theater.png) | ![Memory Card](docs/media/memory_card.png) |
 
+## Novidades da 1.0.1
+
+- **A escolha de personagem não trava mais no console.** A faixa dos lutadores usava um modo de cópia do RDP que travava o N64 real; os emuladores não mostravam.
+- **As lutas começam sem engasgo.** Antes, cerca de meio segundo depois de a luta aparecer ainda saía aos trancos.
+- **Carregamento mais curto** antes da luta: de 3,2 s para 2,6 s no caso medido, no ares-64.
+- Se algo der errado, a tela de erro agora abre mesmo sem memória livre e mostra a causa.
+
 ## O que tem no port
 
 - **Todos os modos:** Arcade, VS, Team Battle, Time Attack, Survival, Practice, Tekken Force, Tekken Ball e Theater. Os dois últimos são liberados jogando, como no original.
@@ -104,6 +111,13 @@ Port de N64: [Sunshinin11](https://github.com/Sunshinin11). Base: a decompilaç�
 Native Nintendo 64 port of the PlayStation version of **Tekken 3**. The game logic, in C, runs directly on the console's CPU; the RSP projects and lights the fighters, the RDP draws them and libdragon's mixer plays the sound.
 
 > This repository contains neither the ROM nor any game files. To build it you need your own disc (USA, `SLUS-00402`).
+
+## What is new in 1.0.1
+
+- **Character select no longer hangs on the console.** The fighter strip used an RDP copy mode that locked up a real N64; emulators did not show it.
+- **Fights start without a hitch.** For about half a second after the fight appeared, the picture used to stutter.
+- **Shorter loading** before a fight: from 3.2 s to 2.6 s in the case measured, on ares-64.
+- If something goes wrong, the error screen now opens even with no free memory and shows the cause.
 
 ## What's in the port
 
