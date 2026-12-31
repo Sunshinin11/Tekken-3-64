@@ -1,6 +1,6 @@
 # Tekken 3 para Nintendo 64
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.1-c8102e) ![Plataforma](https://img.shields.io/badge/plataforma-Nintendo%2064-2b2b2b) ![SDK](https://img.shields.io/badge/SDK-libdragon-e03c31) ![Expansion Pak](https://img.shields.io/badge/Expansion%20Pak-necess%C3%A1rio-b8860b) ![Jogadores](https://img.shields.io/badge/jogadores-1%20ou%202-1f6feb) ![ROM](https://img.shields.io/badge/ROM-n%C3%A3o%20inclusa-52525b)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-c8102e) ![Plataforma](https://img.shields.io/badge/plataforma-Nintendo%2064-2b2b2b) ![SDK](https://img.shields.io/badge/SDK-libdragon-e03c31) ![Expansion Pak](https://img.shields.io/badge/Expansion%20Pak-necess%C3%A1rio-b8860b) ![Jogadores](https://img.shields.io/badge/jogadores-1%20ou%202-1f6feb) ![ROM](https://img.shields.io/badge/ROM-n%C3%A3o%20inclusa-52525b)
 
 🇧🇷 Português | [🇺🇸 English](#english)
 
@@ -16,6 +16,10 @@ Port nativo do **Tekken 3** de PlayStation para o Nintendo 64. A lógica do jogo
 | ![Versus](docs/media/versus.png) | ![Apresentação](docs/media/apresentacao.png) |
 | ![Tekken Force](docs/media/force.png) | ![Tekken Ball](docs/media/ball.png) |
 | ![Theater](docs/media/theater.png) | ![Memory Card](docs/media/memory_card.png) |
+
+## Novidades da 1.0.2
+
+- **Gerador de ROM para Windows:** com o seu disco na pasta, um clique monta a ROM, sem instalar nada. O jogo é o mesmo da 1.0.1.
 
 ## Novidades da 1.0.1
 
@@ -59,6 +63,14 @@ Nas lutas há quedas, em geral com efeitos na tela ou lutadores pesados, como He
 
 Os botões podem ser trocados em Option Mode > Key Configuration.
 
+## Gerar a ROM no Windows, com um clique
+
+1. Baixe `Tekken-3-64-ROM-Builder-Windows.zip` na [página de releases](https://github.com/Sunshinin11/Tekken-3-64/releases) e extraia tudo em uma pasta.
+2. Coloque nela os arquivos `.bin` e `.cue` do seu disco (EUA, `SLUS-00402`), com as faixas separadas ou em um `.bin` só.
+3. Clique em **BUILD ROM.bat**. Em alguns minutos aparece `Tekken 3 64.z64` na mesma pasta.
+
+Windows de 64 bits e 2 GB livres. Não precisa instalar nada. O pacote não contém a ROM nem arquivos do jogo: os gráficos, sons e filmes saem do seu disco na hora.
+
 ## Como compilar
 
 Linux ou WSL2, com `python3` e `numpy`, `ffmpeg` (com libx264), `gcc`, `make` e a [libdragon](https://github.com/DragonMinded/libdragon) (branch `preview`, commit `39d0d609`). O disco em `.bin` e `.cue`, com as faixas separadas: a faixa 1 tem o jogo e a faixa 2, uma música.
@@ -81,6 +93,7 @@ A ROM sai em `tekken3_64.z64`, com 64 MB. SHA-1 das faixas usadas: `68f32a865737
 | `src/n64` | o port: desenho, microcódigos do RSP, som, filmes, save e sistema |
 | `src/psx` | só cabeçalhos: tipos e nomes que a lógica usa |
 | `tools` | extração do disco e conversão para os formatos do N64 |
+| `tools/windows` | gerador de ROM para Windows (`faz_pacote.sh` monta o ZIP) |
 
 ## O que ainda vem do PS1
 
@@ -111,6 +124,10 @@ Port de N64: [Sunshinin11](https://github.com/Sunshinin11). Base: a decompilaç�
 Native Nintendo 64 port of the PlayStation version of **Tekken 3**. The game logic, in C, runs directly on the console's CPU; the RSP projects and lights the fighters, the RDP draws them and libdragon's mixer plays the sound.
 
 > This repository contains neither the ROM nor any game files. To build it you need your own disc (USA, `SLUS-00402`).
+
+## What is new in 1.0.2
+
+- **ROM builder for Windows:** with your disc in the folder, one click builds the ROM, with nothing to install. The game is the same as 1.0.1.
 
 ## What is new in 1.0.1
 
@@ -154,6 +171,14 @@ Fights do drop at times, usually with effects on screen or heavy fighters such a
 
 Buttons can be changed in Option Mode > Key Configuration.
 
+## Build the ROM on Windows with one click
+
+1. Download `Tekken-3-64-ROM-Builder-Windows.zip` from the [releases page](https://github.com/Sunshinin11/Tekken-3-64/releases) and extract everything to a folder.
+2. Put the `.bin` and `.cue` files of your disc (USA, `SLUS-00402`) there, as split tracks or a single `.bin`.
+3. Double-click **BUILD ROM.bat**. In a few minutes `Tekken 3 64.z64` shows up in the same folder.
+
+64-bit Windows and 2 GB of free space. Nothing to install. The package contains neither the ROM nor any game files: graphics, sounds and movies come from your disc during the build.
+
 ## Building
 
 Linux or WSL2, with `python3` and `numpy`, `ffmpeg` (with libx264), `gcc`, `make` and [libdragon](https://github.com/DragonMinded/libdragon) (`preview` branch, commit `39d0d609`). The disc must be in `.bin` and `.cue` form with split tracks: track 1 holds the game and track 2 holds one song.
@@ -176,6 +201,7 @@ The ROM is written to `tekken3_64.z64` (64 MB). SHA-1 of the tracks used: `68f32
 | `src/n64` | the port: drawing, RSP microcode, sound, movies, saves and system |
 | `src/psx` | headers only: types and names used by the logic |
 | `tools` | disc extraction and conversion to N64 formats |
+| `tools/windows` | ROM builder for Windows (`faz_pacote.sh` makes the ZIP) |
 
 ## What is still PS1-shaped
 

@@ -198,7 +198,8 @@ def filmes():
                 legenda(o[k], LEG[i], k + 1)
             open(x + '.rgb', 'wb').write(o.tobytes())
             ent = ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'256x{HH}', '-i', x + '.rgb']
-        roda('ffmpeg', '-y', '-nostdin', '-v', 'fatal', *ent, '-vf', f'setpts=N/({fps}*TB),setsar=' + ('1' if i == 1 else '5/4'), '-r', str(fps), *(['-frames:v', str(n)] if n else []),
+        roda('ffmpeg', '-y', '-nostdin', '-v', 'fatal', *ent, '-vf', f'setpts=N/({fps}*TB),setsar=' + ('1' if i == 1 else '5/4') + ('' if i in LEG else ',scale=in_range=pc:out_range=tv'),   # o ffmpeg novo nao converte a faixa de cores sozinho
+             '-r', str(fps), *(['-frames:v', str(n)] if n else []),
              '-c:v', 'libx264', '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-preset', 'veryslow', '-tune', 'animation', '-crf', '24' if i < 2 else '28', '-threads', '1',
              '-x264-params', 'no-deblock=1:cabac=0:bframes=0:ref=1:weightp=0:keyint=200:vbv-maxrate=900:vbv-bufsize=1400:aq-mode=3:aq-strength=1.0', '-f', 'h264', x + '.h264')
         # a libdragon quer saber o tamanho do maior pedaco: vai numa mensagem SEI no comeco
