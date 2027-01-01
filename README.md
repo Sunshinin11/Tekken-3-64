@@ -1,5 +1,7 @@
 # Tekken 3 para Nintendo 64
 
+> 🚧 **WIP (Work in Progress):** projeto em desenvolvimento.
+
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.2-c8102e) ![Plataforma](https://img.shields.io/badge/plataforma-Nintendo%2064-2b2b2b) ![SDK](https://img.shields.io/badge/SDK-libdragon-e03c31) ![Expansion Pak](https://img.shields.io/badge/Expansion%20Pak-necess%C3%A1rio-b8860b) ![Jogadores](https://img.shields.io/badge/jogadores-1%20ou%202-1f6feb) ![ROM](https://img.shields.io/badge/ROM-n%C3%A3o%20inclusa-52525b)
 
 🇧🇷 Português | [🇺🇸 English](#english)
@@ -120,6 +122,8 @@ Port de N64: [Sunshinin11](https://github.com/Sunshinin11). Base: a decompilaç�
 <a id="english"></a>
 
 # Tekken 3 for Nintendo 64
+
+> 🚧 **WIP (Work in Progress):** this project is still in development.
 
 Native Nintendo 64 port of the PlayStation version of **Tekken 3**. The game logic, in C, runs directly on the console's CPU; the RSP projects and lights the fighters, the RDP draws them and libdragon's mixer plays the sound.
 
